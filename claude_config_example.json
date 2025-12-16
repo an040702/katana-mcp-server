@@ -1,0 +1,11 @@
+{
+  "mcpServers": {
+    "katana": {
+      "command": "python",
+      "args": [
+        "/path/to/katana-server/katana_server.py"
+      ]
+    }
+  }
+}
+
