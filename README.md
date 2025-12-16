@@ -117,32 +117,57 @@ Sau khi cấu hình thành công, bạn có thể yêu cầu Claude sử dụng 
 ## Các Tools có sẵn
 
 ### 1. `katana_crawl`
-Crawl một URL hoặc danh sách URLs với các tùy chọn:
-- `url`: URL mục tiêu (bắt buộc)
-- `urls`: Danh sách URLs (tùy chọn, thay thế cho url)
-- `depth`: Độ sâu crawl (mặc định: 2)
-- `concurrency`: Số requests đồng thời (mặc định: 10)
+Crawl một URL hoặc danh sách URLs với các tùy chọn (đã được tinh chỉnh mạnh cho pentest):
+- `url`: URL mục tiêu (bắt buộc, nếu không dùng `urls`)
+- `urls`: Danh sách URLs (tùy chọn, thay thế cho `url`)
+- `depth`: Độ sâu crawl (mặc định: **5**)
+- `concurrency`: Số requests đồng thời (mặc định: **10**)
 - `scope`: Phạm vi crawl - `subs`, `folder`, `domain`, `any` (mặc định: `folder`)
-- `headless`: Sử dụng headless browser (mặc định: false)
-- `js_crawl`: Crawl JavaScript files (mặc định: false)
-- `form_fill`: Tự động điền form (ví dụ: "username=admin&password=admin")
+- `headless`: Sử dụng headless browser (mặc định: **true**, bật `-hl`)
+- `js_crawl`: Crawl JavaScript files (mặc định: **true**, bật `-jc`)
+- `js_links`: Crawl JavaScript links (mặc định: **true**, bật `-jsl`)
+- `xhr`: Crawl XHR requests (mặc định: **true**, bật `-xhr`)
+- `keep_form_data`: Giữ form data (mặc định: `all`, tương ứng `-kf all`)
+- `form_extract`: Trích xuất form (mặc định: **true**, bật `-fx`)
+- `form_submit`: Kiểu submit form (mặc định: `dn`, tương ứng `-fs dn`)
+- `filter_format`: Định dạng filter output (mặc định: `qurl`, tương ứng `-f qurl`)
+- `form_fill`: Tự động điền form (ví dụ: `"username=admin&password=admin"`)
 - `output_format`: `json` hoặc `text` (mặc định: `json`)
-- `store_response`: Lưu response body (mặc định: false)
-- `store_response_dir`: Thư mục lưu responses
-- `filter_status`: Lọc theo status code (ví dụ: "200,301,302")
-- `filter_regex`: Lọc URLs theo regex
-- `exclude_regex`: Loại trừ URLs theo regex
+- `store_response`: Lưu response body (mặc định: `false`, bật `-store-response` nếu `true`)
+- `store_response_dir`: Thư mục lưu responses (kết hợp với `store_response`)
+- `filter_status`: Lọc theo status code (ví dụ: `"200,301,302"`, tương ứng `-fc`)
+- `filter_regex`: Lọc URLs theo regex riêng (được map sang flag khác để tránh xung đột với `-f qurl`)
+- `exclude_regex`: Loại trừ URLs theo regex riêng
+- `exclude_file_extensions`: Danh sách đuôi file cần bỏ qua (mặc định: `woff,css,png,svg,jpg,woff2,jpeg,gif,svg`, tương ứng `-ef`)
 
 ### 2. `katana_crawl_from_file`
 Crawl từ file chứa danh sách URLs:
 - `file_path`: Đường dẫn đến file (bắt buộc)
-- `depth`: Độ sâu crawl
-- `concurrency`: Số requests đồng thời
-- `scope`: Phạm vi crawl
-- `output_format`: Định dạng output
+- `depth`: Độ sâu crawl (mặc định: **5**)
+- `concurrency`: Số requests đồng thời (mặc định: **10**)
+- `scope`: Phạm vi crawl (`subs`, `folder`, `domain`, `any`, mặc định: `folder`)
+- `output_format`: Định dạng output (`json` hoặc `text`, mặc định: `json`)
 
 ### 3. `katana_check_version`
 Kiểm tra phiên bản Katana đã cài đặt.
+
+### 4. `katana_download_js`
+Chạy Katana để crawl, **lọc toàn bộ URL file JavaScript (.js)** và tải toàn bộ file JS đó về thư mục trên máy:
+- `url`: URL gốc để crawl JS (ví dụ: `https://example.com`)
+- `urls`: Danh sách nhiều URL để crawl JS (mỗi phần tử là một URL)
+- `file_path`: Đường dẫn đến file chứa danh sách URL (mỗi dòng một URL)
+- `depth`: Độ sâu crawl (mặc định: **5**)
+- `scope`: Phạm vi crawl (`subs`, `folder`, `domain`, `any`, mặc định: `folder`)
+- `concurrency`: Số lượng requests đồng thời của Katana (mặc định: **10**)
+- `output_dir`: Thư mục để lưu các file JS tải về (mặc định: `katana_js_downloads`)
+- `timeout`: Timeout (giây) cho mỗi request tải JS (mặc định: **20**)
+- `max_files`: Giới hạn số lượng file JS tối đa cần tải (mặc định: **200**, `0` = không giới hạn)
+
+Kết quả trả về sẽ bao gồm:
+- Tổng số URL `.js` phát hiện được từ Katana
+- Số file JS đã cố gắng tải / tải thành công / bị lỗi
+- Thư mục lưu file JS
+- Một số file JS đã tải và một số lỗi (nếu có)
 
 ## Ví dụ nâng cao
 
